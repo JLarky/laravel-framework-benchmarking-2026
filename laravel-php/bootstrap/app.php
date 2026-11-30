@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         then: function (): void {
             Route::get('/up', fn () => response('', 200));
+            Route::get('/foo', fn () => response('', 200));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

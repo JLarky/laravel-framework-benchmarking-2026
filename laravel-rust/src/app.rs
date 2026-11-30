@@ -12,6 +12,7 @@ pub fn configure() -> ApplicationBuilder {
                 .api_prefix("/api/v1")
                 .routes(|route| {
                     route.get("/up", async || laravel::http::StatusCode::OK);
+                    route.get("/foo", async || laravel::http::StatusCode::OK);
                 });
         })
 }

@@ -8,5 +8,6 @@ def health(request):
 
 urlpatterns = [
     path("up", health),
+    path("foo", health),
     path("api/v1/", include("chirps.urls")),
 ]

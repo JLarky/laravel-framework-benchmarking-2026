@@ -15,4 +15,7 @@ func init() {
 	web.Get("/up", func(ctx *context.Context) {
 		ctx.Output.SetStatus(http.StatusOK)
 	})
+	web.Get("/foo", func(ctx *context.Context) {
+		ctx.Output.SetStatus(http.StatusOK)
+	})
 }
