@@ -12,6 +12,29 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("./results/", import.meta.url));
 const read = (dir: string, name: string) =>
   readFileSync(dir + "/" + name, "utf8").trim();
+
+// k6's sample clock has milliseconds. A `start` file written by BusyBox `date` does not, and
+// aligning the 10s grid to that truncated instant pulls the best window upward.
+async function earliestSample(dir: string): Promise<number | undefined> {
+  const lines = createInterface({
+    input: createReadStream(dir + "/samples.json.gz").pipe(createGunzip()),
+  });
+  let earliest: number | undefined;
+  for await (const line of lines) {
+    if (!line) continue;
+    let row: { type?: string; data?: { time?: string } };
+    try {
+      row = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (row.type !== "Point" || !row.data?.time) continue;
+    const time = Date.parse(row.data.time);
+    if (!Number.isFinite(time)) continue;
+    if (earliest === undefined || time < earliest) earliest = time;
+  }
+  return earliest;
+}
 function bucket() {
   return {
     ok: 0,
@@ -31,7 +54,7 @@ for (const app of readdirSync(root).sort()) {
         continue;
       }
       const windows = new Map<number, ReturnType<typeof bucket>>();
-      const start = Date.parse(read(dir, "start"));
+      const start = (await earliestSample(dir)) ?? Date.parse(read(dir, "start"));
       let failures = 0, requests = 0, drops = 0, checksFailed = 0;
       const lines = createInterface({
         input: createReadStream(dir + "/samples.json.gz").pipe(createGunzip()),

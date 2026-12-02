@@ -16,7 +16,9 @@ trap cleanup EXIT
 runtime=${TARGET#*-}
 "${docker[@]}" build -f "$runtime.Dockerfile" -t "ltsbench-$runtime" ..
 "${dc[@]}" run --rm --no-deps "$TARGET" migrate --force
-"${dc[@]}" up -d "$TARGET" edge
+# The app has to exist in Docker DNS before nginx loads a static upstream.
+"${dc[@]}" up -d "$TARGET"
+"${dc[@]}" up -d edge
 ready=false
 for ((i=0;i<90;i++)); do
   if "${dc[@]}" exec -T edge wget -q -O /dev/null http://edge/up; then ready=true; break; fi
@@ -29,9 +31,9 @@ dir="$PWD/results/$TARGET/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$dir"
 printf '%s\n' "$profile" > "$dir/profile"
 printf '%s\n' "${SMOKE_DURATION:-default}" > "$dir/duration"
-# Record the start on the host with GNU date: BusyBox `date` inside the k6 image can't emit
-# milliseconds, and a whole-second start would skew the 10-second "best window" bucketing.
+# Fallback only. summarize.ts anchors the 10s windows on the earliest k6 sample: BusyBox
+# `date` has no milliseconds, and this host timestamp is taken before the container starts.
 date -u +%Y-%m-%dT%H:%M:%S.%3NZ > "$dir/start"
-"${dc[@]}" run --rm --no-deps -T --user "$(id -u):$(id -g)" -v "$dir:/result" --entrypoint sh k6 -ec 'ulimit -n 65536 || true; exec k6 "$@"' sh run --quiet --summary-mode full --summary-trend-stats 'med,p(95),p(99)' --out json=/result/samples.json.gz -e BASE_URL=http://edge -e PROFILE="$profile" -e SMOKE_DURATION="${SMOKE_DURATION:-}" /bench/workload.js | tee "$dir/summary.txt"
+"${dc[@]}" run --rm --no-deps -T --user "$(id -u):$(id -g)" -v "$dir:/result" --entrypoint sh k6 -ec 'ulimit -n 65536; exec k6 "$@"' sh run --quiet --summary-mode full --summary-trend-stats 'med,p(95),p(99)' --out json=/result/samples.json.gz -e BASE_URL=http://edge -e PROFILE="$profile" -e SMOKE_DURATION="${SMOKE_DURATION:-}" /bench/workload.js | tee "$dir/summary.txt"
 date -u +%Y-%m-%dT%H:%M:%S.%3NZ > "$dir/end"
 touch "$dir/complete"
