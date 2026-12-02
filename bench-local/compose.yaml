@@ -1,0 +1,135 @@
+name: ltsbench
+x-db: &db
+  image: mysql:8.4@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+  mem_limit: 4g
+  cpuset: "1-4"
+  environment:
+    MYSQL_DATABASE: chirper
+    MYSQL_USER: chirper
+    MYSQL_PASSWORD: localbench
+    MYSQL_ROOT_PASSWORD: localroot
+  healthcheck:
+    test: ["CMD", "mysql", "-uchirper", "-plocalbench", "chirper", "-e", "SELECT 1"]
+    interval: 2s
+    timeout: 3s
+    retries: 90
+x-app: &app
+  cpus: 1
+  cpuset: "0"
+  mem_limit: 4g
+x-env: &env
+  PORT: "8000"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  APP_URL: http://edge
+  DB_CONNECTION: mysql
+  DB_PORT: "3306"
+  DB_DATABASE: chirper
+  DB_USERNAME: chirper
+  DB_PASSWORD: localbench
+  DB_MAX_CONNECTIONS: "20"
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: warning
+services:
+  edge:
+    image: nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+    cpuset: "5"
+    environment:
+      TARGET: ${TARGET:-laravel-rust}
+    volumes:
+      - ./edge.conf.template:/etc/nginx/templates/default.conf.template:ro
+  k6:
+    image: grafana/k6:2.3.0@sha256:2dd4756ec6e14e62778916e1eb850108e4b499304c02df56760fa0bdb0fba0b8
+    cpus: 2
+    mem_limit: 8g
+    cpuset: "6,7"
+    volumes:
+      - ../k6/benchmark.js:/bench/upstream.js:ro
+      - ./workload.js:/bench/workload.js:ro
+  laravel-rust-db:
+    <<: *db
+  laravel-rust:
+    <<: *app
+    image: ltsbench-rust
+    build:
+      context: ..
+      dockerfile: bench-local/rust.Dockerfile
+    depends_on:
+      laravel-rust-db:
+        condition: service_healthy
+    environment:
+      <<: *env
+      DB_HOST: laravel-rust-db
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+      DATABASE_URL: mysql://chirper:localbench@laravel-rust-db:3306/chirper
+  laravel-php-db:
+    <<: *db
+  laravel-php:
+    <<: *app
+    image: ltsbench-php
+    build:
+      context: ..
+      dockerfile: bench-local/php.Dockerfile
+    depends_on:
+      laravel-php-db:
+        condition: service_healthy
+    environment:
+      <<: *env
+      DB_HOST: laravel-php-db
+      DATABASE_URL: mysql://chirper:localbench@laravel-php-db:3306/chirper
+      OCTANE_SERVER: frankenphp
+      OCTANE_WORKERS: "4"
+      BENCHMARK_CPU_PROFILE: "false"
+  lts-node-db:
+    <<: *db
+    profiles: [ts]
+  lts-node:
+    <<: *app
+    profiles: [ts]
+    image: ltsbench-node
+    build:
+      context: ..
+      dockerfile: bench-local/node.Dockerfile
+    depends_on:
+      lts-node-db:
+        condition: service_healthy
+    environment:
+      <<: *env
+      DB_HOST: lts-node-db
+      DATABASE_URL: mysql://chirper:localbench@lts-node-db:3306/chirper
+  lts-bun-db:
+    <<: *db
+    profiles: [ts]
+  lts-bun:
+    <<: *app
+    profiles: [ts]
+    image: ltsbench-bun
+    build:
+      context: ..
+      dockerfile: bench-local/bun.Dockerfile
+    depends_on:
+      lts-bun-db:
+        condition: service_healthy
+    environment:
+      <<: *env
+      DB_HOST: lts-bun-db
+      DATABASE_URL: mysql://chirper:localbench@lts-bun-db:3306/chirper
+  lts-deno-db:
+    <<: *db
+    profiles: [ts]
+  lts-deno:
+    <<: *app
+    profiles: [ts]
+    image: ltsbench-deno
+    build:
+      context: ..
+      dockerfile: bench-local/deno.Dockerfile
+    depends_on:
+      lts-deno-db:
+        condition: service_healthy
+    environment:
+      <<: *env
+      DB_HOST: lts-deno-db
+      DATABASE_URL: mysql://chirper:localbench@lts-deno-db:3306/chirper
