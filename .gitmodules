@@ -1,0 +1,3 @@
+[submodule "laravel-ts"]
+	path = laravel-ts
+	url = https://github.com/JLarky/laravel-ts.git

@@ -1,6 +1,6 @@
 # laravel-ts
 
-A TypeScript port of the slice of Laravel for Rust (MIT) that the 2026 chirper benchmark exercises. It runs on Node 24, Bun and Deno, and is benchmarked locally against this repo's `laravel-rust/` and `laravel-php/` apps with the upstream k6 workload. AI coding agents (Codex, Claude, Cursor and OpenCode models) wrote the port, its conformance suite and the benchmark harness, cross-reviewing each other's work.
+A TypeScript port of the slice of Laravel for Rust (MIT) that the 2026 chirper benchmark exercises. It runs on Node 24, Bun and Deno, and is benchmarked locally against this repo's `laravel-rust/` and `laravel-php/` apps with the upstream k6 workload. The port lives in its own repo, **[JLarky/laravel-ts](https://github.com/JLarky/laravel-ts)**, and is included here as the `laravel-ts/` git submodule, pinned to the exact commit that was benchmarked. AI coding agents (Codex, Claude, Cursor and OpenCode models) wrote the port, its conformance suite and the benchmark harness, cross-reviewing each other's work.
 
 ![Benchmark infographic](bench-local/infographic/laravel-ts-bench.png)
 
@@ -10,6 +10,7 @@ These results are preliminary. Each number comes from a single run on one shared
 
 | Path | What |
 |---|---|
+| `laravel-ts/` (submodule) | The port, [JLarky/laravel-ts](https://github.com/JLarky/laravel-ts). |
 | `laravel-ts/app/` | The chirper app in TypeScript. It mirrors `laravel-rust/src` and defines the API contract. |
 | `laravel-ts/packages/framework/` | `@laravel-ts/framework`: router, middleware, error pages, Node/Bun/Deno adapters, MySQL query builder, models and paginator. See `HTTP_PARITY.md` and `DB_PARITY.md`. |
 | `laravel-ts/conformance/` | 26 golden fixtures captured from the real Rust app, and a byte-level diff runner. |
@@ -22,6 +23,10 @@ These results are preliminary. Each number comes from a single run on one shared
 Requirements: Linux with 8 logical CPUs, Docker with Compose v2, Node 24 (Bun and Deno are optional, for running tests on all three runtimes), Bash and flock.
 
 ```sh
+# 0. Clone with the laravel-ts submodule
+git clone --recursive https://github.com/JLarky/laravel-framework-benchmarking-2026.git
+cd laravel-framework-benchmarking-2026   # (or, in an existing clone: git submodule update --init)
+
 # 1. Install the workspace
 cd laravel-ts && npm ci && npm run typecheck && npm test && cd ..
 
