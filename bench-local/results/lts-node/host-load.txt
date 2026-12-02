@@ -1,0 +1,2 @@
+steady lts-node 1  18:20:40 up 20 days, 16:16,  1 user,  load average: 3.31, 1.81, 0.98
+ramp lts-node 1  19:17:13 up 20 days, 17:12,  1 user,  load average: 5.71, 5.67, 4.80

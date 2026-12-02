@@ -1,0 +1,7 @@
+steady lts-bun 1  18:26:10 up 20 days, 16:21,  1 user,  load average: 0.30, 0.75, 0.75
+ramp lts-bun 1  19:37:38 up 20 days, 17:33,  1 user,  load average: 3.26, 3.21, 3.31
+ramp lts-bun 1  19:37:50 up 20 days, 17:33,  1 user,  load average: 3.07, 3.17, 3.30
+exit 143
+ramp lts-bun 2  19:42:41 up 20 days, 17:38,  1 user,  load average: 1.26, 1.93, 2.70
+invalidated: ramp attempts at 19:37 and 19:42 were torn down mid-run by a conflicting runner
+ramp lts-bun clean  19:53:33 up 20 days, 17:49,  1 user,  load average: 1.43, 1.44, 2.01
