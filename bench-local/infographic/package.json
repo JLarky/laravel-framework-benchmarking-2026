@@ -1,0 +1,13 @@
+{
+  "name": "laravel-ts-bench-infographic",
+  "private": true,
+  "type": "module",
+  "description": "Renders bench-local results as a PNG/SVG infographic",
+  "scripts": {
+    "render": "node render.mjs ../results/SUMMARY.md"
+  },
+  "dependencies": {
+    "@expo-google-fonts/inter": "0.2.3",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

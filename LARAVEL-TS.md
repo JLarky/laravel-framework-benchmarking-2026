@@ -1,0 +1,55 @@
+# laravel-ts
+
+A TypeScript port of the slice of Laravel for Rust (MIT) that the 2026 chirper benchmark exercises. It runs on Node 24, Bun and Deno, and is benchmarked locally against this repo's `laravel-rust/` and `laravel-php/` apps with the upstream k6 workload. AI coding agents (Codex, Claude, Cursor and OpenCode models) wrote the port, its conformance suite and the benchmark harness, cross-reviewing each other's work.
+
+![Benchmark infographic](bench-local/infographic/laravel-ts-bench.png)
+
+These results are preliminary. Each number comes from a single run on one shared 8-core VM behind a local nginx edge, not Laravel Cloud. Bun reached the 2,000 rps ceiling of the upstream ramp, so its real peak is higher. All five apps were CPU-bound on their one vCPU at peak. The full table is in [`bench-local/results/SUMMARY-20261202.md`](bench-local/results/SUMMARY-20261202.md).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `laravel-ts/app/` | The chirper app in TypeScript. It mirrors `laravel-rust/src` and defines the API contract. |
+| `laravel-ts/packages/framework/` | `@laravel-ts/framework`: router, middleware, error pages, Node/Bun/Deno adapters, MySQL query builder, models and paginator. See `HTTP_PARITY.md` and `DB_PARITY.md`. |
+| `laravel-ts/conformance/` | 26 golden fixtures captured from the real Rust app, and a byte-level diff runner. |
+| `bench-local/` | The Docker + k6 harness: one pinned vCPU per app, MySQL 8.4 per app, the upstream `k6/benchmark.js`. |
+| `bench-local/infographic/` | Renders the summary into the PNG above. |
+| `laravel-ts/PLAN.md` | The original plan and worker contract. |
+
+## Reproduce
+
+Requirements: Linux with 8 logical CPUs, Docker with Compose v2, Node 24 (Bun and Deno are optional, for running tests on all three runtimes), Bash and flock.
+
+```sh
+# 1. Install the workspace
+cd laravel-ts && npm ci && npm run typecheck && npm test && cd ..
+
+# 2. Conformance: check the port against Rust's golden fixtures
+docker compose -p ltsint -f laravel-ts/conformance/docker-compose.int.yml up -d --wait
+#    then serve the app on each runtime and run the diff, as in laravel-ts/conformance/README.md:
+#    node laravel-ts/conformance/run.ts http://127.0.0.1:<port>
+
+# 3. Benchmark: steady (5 min at 50 rps) then ramp (20 min, 1 to 2,000 rps) for all five apps, one at a time.
+#    This takes about 2.5 hours. Keep the host otherwise idle.
+(cd bench-local/infographic && npm ci)
+bench-local/run-all.sh
+#    or a single app:   bench-local/run.sh lts-bun ramp
+#    or a quick smoke:  SMOKE_DURATION=30s bench-local/run.sh lts-bun steady
+
+# 4. Report
+node bench-local/summarize.ts > bench-local/results/SUMMARY.md
+node bench-local/infographic/render.mjs bench-local/results/SUMMARY.md
+```
+
+`bench-local/README.md` covers CPU placement, pinned versions and how the 10-second windows are picked.
+
+## Fairness notes
+
+- Every app gets 1 vCPU and 4 GiB, pinned to core 0. Its MySQL gets cores 1–4, nginx core 5, and k6 cores 6–7. The open-file limit is 65536 everywhere.
+- The same nginx edge sits in front of every app. It does gzip and keeps upstream connections alive.
+- `DB_MAX_CONNECTIONS=20` for Rust and the TS port. PHP runs 4 Octane workers with one connection each, matching upstream.
+- The TS port uses binary-protocol prepared statements (mysql2 `execute()`, Bun.SQL tagged queries), as Rust's sqlx does.
+- Each feed page runs exactly 3 queries (count, page, one batched author lookup), and each detail page 2, the same as Rust.
+- PHP's `memory_limit` is raised to 3G so its ceiling is the 4 GiB container, like the other apps.
+- Known gaps are listed in `HTTP_PARITY.md` and `DB_PARITY.md`: for example, forwarded headers behind a trusted proxy, and modes the benchmark doesn't use.
