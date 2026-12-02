@@ -29,6 +29,9 @@ dir="$PWD/results/$TARGET/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$dir"
 printf '%s\n' "$profile" > "$dir/profile"
 printf '%s\n' "${SMOKE_DURATION:-default}" > "$dir/duration"
-"${dc[@]}" run --rm --no-deps -T --user "$(id -u):$(id -g)" -v "$dir:/result" --entrypoint sh k6 -ec 'date -u +%Y-%m-%dT%H:%M:%SZ > /result/start; exec k6 "$@"' sh run --quiet --summary-mode full --summary-trend-stats 'med,p(95),p(99)' --out json=/result/samples.json.gz -e BASE_URL=http://edge -e PROFILE="$profile" -e SMOKE_DURATION="${SMOKE_DURATION:-}" /bench/workload.js | tee "$dir/summary.txt"
+# Record the start on the host with GNU date: BusyBox `date` inside the k6 image can't emit
+# milliseconds, and a whole-second start would skew the 10-second "best window" bucketing.
+date -u +%Y-%m-%dT%H:%M:%S.%3NZ > "$dir/start"
+"${dc[@]}" run --rm --no-deps -T --user "$(id -u):$(id -g)" -v "$dir:/result" --entrypoint sh k6 -ec 'ulimit -n 65536 || true; exec k6 "$@"' sh run --quiet --summary-mode full --summary-trend-stats 'med,p(95),p(99)' --out json=/result/samples.json.gz -e BASE_URL=http://edge -e PROFILE="$profile" -e SMOKE_DURATION="${SMOKE_DURATION:-}" /bench/workload.js | tee "$dir/summary.txt"
 date -u +%Y-%m-%dT%H:%M:%S.%3NZ > "$dir/end"
 touch "$dir/complete"

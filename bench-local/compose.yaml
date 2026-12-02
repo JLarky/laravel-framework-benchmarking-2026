@@ -3,6 +3,10 @@ x-db: &db
   image: mysql:8.4@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
   mem_limit: 4g
   cpuset: "1-4"
+  ulimits:
+    nofile:
+      soft: 65536
+      hard: 65536
   environment:
     MYSQL_DATABASE: chirper
     MYSQL_USER: chirper
@@ -17,6 +21,10 @@ x-app: &app
   cpus: 1
   cpuset: "0"
   mem_limit: 4g
+  ulimits:
+    nofile:
+      soft: 65536
+      hard: 65536
 x-env: &env
   PORT: "8000"
   APP_ENV: production
@@ -35,6 +43,10 @@ services:
   edge:
     image: nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
     cpuset: "5"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     environment:
       TARGET: ${TARGET:-laravel-rust}
     volumes:
@@ -44,6 +56,10 @@ services:
     cpus: 2
     mem_limit: 8g
     cpuset: "6,7"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     volumes:
       - ../k6/benchmark.js:/bench/upstream.js:ro
       - ./workload.js:/bench/workload.js:ro

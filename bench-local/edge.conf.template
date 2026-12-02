@@ -1,3 +1,8 @@
+upstream backend {
+    server ${TARGET}:8000;
+    keepalive 64;
+}
+
 server {
     listen 80;
     gzip on;
@@ -5,10 +10,10 @@ server {
     gzip_min_length 1;
     gzip_vary on;
     location / {
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
         proxy_set_header Host $host;
         proxy_set_header Accept-Encoding "";
-        resolver 127.0.0.11 valid=10s ipv6=off;
-        set $backend "${TARGET}:8000";
-        proxy_pass http://$backend;
+        proxy_pass http://backend;
     }
 }
