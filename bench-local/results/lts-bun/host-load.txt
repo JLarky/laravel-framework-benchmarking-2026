@@ -5,3 +5,4 @@ exit 143
 ramp lts-bun 2  19:42:41 up 20 days, 17:38,  1 user,  load average: 1.26, 1.93, 2.70
 invalidated: ramp attempts at 19:37 and 19:42 were torn down mid-run by a conflicting runner
 ramp lts-bun clean  19:53:33 up 20 days, 17:49,  1 user,  load average: 1.43, 1.44, 2.01
+ramp lts-bun attempt 1  21:34:46 up 20 days, 19:30,  1 user,  load average: 3.13, 2.99, 2.06

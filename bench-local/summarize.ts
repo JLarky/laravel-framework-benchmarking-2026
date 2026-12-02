@@ -45,7 +45,7 @@ function bucket() {
   };
 }
 
-for (const app of readdirSync(root).sort()) {
+for (const app of readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) {
   for (const profile of ["steady", "ramp"]) {
     const rows: string[] = [];
     for (const stamp of readdirSync(root + app).sort()) {
