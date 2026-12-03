@@ -6,6 +6,32 @@ A TypeScript port of the slice of Laravel for Rust (MIT) that the 2026 chirper b
 
 These results are preliminary. Each number comes from a single run on one shared 8-core VM behind a local nginx edge, not Laravel Cloud. Bun reached the 2,000 rps ceiling of the upstream ramp, so its real peak is higher. All five apps were CPU-bound on their one vCPU at peak. The full table is in [`bench-local/results/SUMMARY-20261202.md`](bench-local/results/SUMMARY-20261202.md).
 
+## Round 3: porting more of the framework
+
+Does the TS port stay fast as it does more of what Laravel Rust does per request? Round 3 ported Rust's per-request kernel (request span with its full field set, kept even at `LOG_LEVEL=warning`; request line; body wrapper), the global middleware stack as separate layers in Rust's order, and a `matchit`-style radix router. The TS framework went from about 1.8k to 3.7k lines (laravel-ts `2112f73`). Conformance is still 26/26 on all three runtimes.
+
+![Round 3 benchmark](bench-local/infographic/laravel-ts-bench-r3.png)
+
+| Peak rps (ramp) | Before (1.8k lines) | Round 3 (3.7k lines) | Change |
+|---|---:|---:|---:|
+| Rust (control) | 1421 / 1446 | 1424 | within noise |
+| Bun | 1982 / 1978 (test ceiling) | 1809 | -9% |
+| Deno | 1809 | 1642 | -9% |
+| Node | 1156 / 1125 | 1058 | -7% |
+
+Repeat runs of the same build vary by about ±3%. Summaries: [`SUMMARY-20261202.md`](bench-local/results/SUMMARY-20261202.md), [`SUMMARY-20261203-r3.md`](bench-local/results/SUMMARY-20261203-r3.md).
+
+## Developer loop (DX)
+
+![DX infographic](bench-local/infographic/laravel-ts-dx.png)
+
+`bench-local/dx/measure.sh` times the loops a developer or agent repeats while iterating. Each value is the median of 5 runs, using each stack's normal watcher and dev tooling:
+- edit to updated response
+- typecheck after an edit
+- fresh checkout to serving
+
+`bench-local/dx/README.md` covers what each metric runs and what still differs between stacks. Render the image with `node bench-local/infographic/render-dx.mjs bench-local/dx/results/<timestamp>.json`.
+
 ## Layout
 
 | Path | What |

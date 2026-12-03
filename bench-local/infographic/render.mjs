@@ -1,8 +1,9 @@
 // Renders the laravel-ts benchmark infographic to PNG + SVG: two bar charts, one per measure, never a shared axis.
 // Usage:
 //   node bench-local/summarize.ts > bench-local/results/SUMMARY.md
-//   node bench-local/infographic/render.mjs bench-local/results/SUMMARY.md [out.png]
-// For each app, it takes the latest full-length (non-smoke) run of each profile from the summarize.ts output.
+//   node bench-local/infographic/render.mjs bench-local/results/SUMMARY.md [more-summaries.md ...] [out.png]
+// For each app, it takes the latest full-length (non-smoke) run of each profile across all the summaries given.
+// SUBTITLE overrides the subtitle line.
 import { Resvg } from "@resvg/resvg-js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -17,16 +18,18 @@ const APPS = [
   { app: "laravel-php", name: "PHP", sub: "Laravel 13 · Octane", kind: "base" },
 ];
 const RAMP_MAX_RPS = 2000; // k6/benchmark.js ramp endRps
-const summaryPath = process.argv[2];
-if (!summaryPath) {
-  console.error("usage: render.mjs <summarize.ts output.md> [out.png]");
+const args = process.argv.slice(2);
+const summaryPaths = args.filter((a) => a.endsWith(".md"));
+const outArg = args.find((a) => a.endsWith(".png"));
+if (!summaryPaths.length) {
+  console.error("usage: render.mjs <summarize.ts output.md>... [out.png]");
   process.exit(2);
 }
 
 // Parse "### <app> · <profile>" sections and their markdown tables.
 const latest = {};
 let section;
-for (const line of readFileSync(summaryPath, "utf8").split("\n")) {
+for (const line of summaryPaths.flatMap((p) => readFileSync(p, "utf8").split("\n"))) {
   const h = line.match(/^### (\S+) · (\S+)/);
   if (h) { section = `${h[1]}|${h[2]}`; continue; }
   const cells = line.split("|").slice(1, -1).map((c) => c.trim());
@@ -98,7 +101,7 @@ const legend = (x, y) =>
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="${C.surface}"/>
 ${text(64, 92, "Laravel for Rust, ported to TypeScript by AI agents", { size: 44, weight: 800 })}
-${text(64, 134, "Same chirper app, same k6 workload · 1 vCPU / 4 GiB per app · MySQL 8.4", { size: 22, fill: C.ink2 })}
+${text(64, 134, process.env.SUBTITLE ?? "Same chirper app, same k6 workload · 1 vCPU / 4 GiB per app · MySQL 8.4", { size: 22, fill: C.ink2 })}
 ${legend(64, 184)}
 ${panel({ x: 64, y: 262, w: 720, title: "Peak throughput", note: "best 10 s window, ramp 1→2000 req/s · higher is better",
   key: "rps", desc: true, max: 2000, ticks: [0, 500, 1000, 1500, 2000], fmt: (v) => v.toLocaleString("en-US"), unit: " rps" })}
@@ -116,7 +119,7 @@ const png = new Resvg(svg, {
   },
   fitTo: { mode: "width", value: W },
 }).render().asPng();
-const out = process.argv[3] ?? join(here, "laravel-ts-bench.png");
+const out = outArg ?? join(here, "laravel-ts-bench.png");
 writeFileSync(out, png);
 writeFileSync(out.replace(/\.png$/, ".svg"), svg);
 console.log(out);
