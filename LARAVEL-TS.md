@@ -67,6 +67,22 @@ It also checked whether Bun's round-4 drop came from `Bun.SQL.reserve()`. It did
 
 Bun and Deno lost a few more points. Node gained about 9%, probably because round 5 dropped a TS-only `AsyncLocalStorage` store; that hasn't been confirmed. The first Rust run came right after a disk cleanup and image rebuild; the repeat matched the earlier 1424. Summary: [`SUMMARY-20261203-r5.md`](bench-local/results/SUMMARY-20261203-r5.md).
 
+## Multi-core: sharded Bun
+
+The main benchmark gives each app 1 vCPU, like Laravel's Cloud setup, so it measures efficiency per core. Rust's tokio spreads across extra cores on its own, while a JS process uses one. laravel-ts (`fc85918`) adds an opt-in `WEB_CONCURRENCY=N` for Bun: a supervisor runs N processes with `Bun.serve({ reusePort: true })` (Linux only) and splits the 20 DB connections between them. With the default of 1, nothing changes.
+
+![Multi-core](bench-local/infographic/laravel-ts-multicore.png)
+
+| Cores | Bun rps | Bun RSS | Rust rps | Rust RSS |
+|---|---:|---:|---:|---:|
+| 1 | 1,302 | 98 MiB | 1,280 | 27 MiB |
+| 2 | 2,614 | 226 MiB | 2,175 | 29 MiB |
+| 4 | 4,373 | 422 MiB | 3,468 | 30 MiB |
+
+The app was pinned to N cores, with MySQL on cores 4-5 and the load generator on 6-7. Each point is 12 seconds at 64 concurrent requests on the feed endpoint, with no errors. These are short runs, not the k6 ramp.
+
+One Bun process is limited by its single JavaScript thread, not by the DB pool. In the profile, `JSON.stringify` takes 24% and timestamp formatting 7%: the work serde and jiff do in Rust. Bun Workers instead of processes gave 4,515 rps at 227 MiB on 4 cores. `MULTICORE=1 bench-local/run.sh <app> <profile>` runs the k6 harness with the app on 4 cores (see `bench-local/README.md`).
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
