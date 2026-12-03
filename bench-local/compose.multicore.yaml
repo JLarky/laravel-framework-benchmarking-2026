@@ -1,0 +1,36 @@
+# Optional placement. The default compose.yaml stays 1 vCPU on CPU 0.
+# Enable with MULTICORE=1 (see README). Eight logical CPUs:
+#   app 0-3 (quota 4), MySQL 4-5, nginx 6, k6 7.
+services:
+  laravel-rust:
+    cpus: 4
+    cpuset: "0-3"
+  laravel-php:
+    cpus: 4
+    cpuset: "0-3"
+  lts-node:
+    cpus: 4
+    cpuset: "0-3"
+  lts-bun:
+    cpus: 4
+    cpuset: "0-3"
+    environment:
+      WEB_CONCURRENCY: "4"
+  lts-deno:
+    cpus: 4
+    cpuset: "0-3"
+  laravel-rust-db:
+    cpuset: "4-5"
+  laravel-php-db:
+    cpuset: "4-5"
+  lts-node-db:
+    cpuset: "4-5"
+  lts-bun-db:
+    cpuset: "4-5"
+  lts-deno-db:
+    cpuset: "4-5"
+  edge:
+    cpuset: "6"
+  k6:
+    cpus: 1
+    cpuset: "7"

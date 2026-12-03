@@ -7,7 +7,11 @@ exec 9>.run.lock
 flock -n 9 || { echo 'Another benchmark is running' >&2; exit 1; }
 docker=(docker)
 docker info >/dev/null 2>&1 || docker=(sudo -n docker)
-dc=(env "TARGET=$TARGET" docker compose --profile ts)
+files=(-f compose.yaml)
+# MULTICORE=1 pins the app to CPUs 0-3 and moves MySQL, nginx and k6 off those cores.
+# Unset, the 1-vCPU placement in compose.yaml is unchanged.
+if [[ "${MULTICORE:-}" == "1" ]]; then files+=(-f compose.multicore.yaml); fi
+dc=(env "TARGET=$TARGET" docker compose "${files[@]}" --profile ts)
 if (( ${#docker[@]} > 1 )); then dc=(sudo -n "${dc[@]}"); fi
 db=$TARGET-db
 cleanup() { "${dc[@]}" stop edge "$TARGET" "$db" >/dev/null; }
