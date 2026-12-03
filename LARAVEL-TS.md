@@ -83,6 +83,16 @@ The app was pinned to N cores, with MySQL on cores 4-5 and the load generator on
 
 One Bun process is limited by its single JavaScript thread, not by the DB pool. In the profile, `JSON.stringify` takes 24% and timestamp formatting 7%: the work serde and jiff do in Rust. Bun Workers instead of processes gave 4,515 rps at 227 MiB on 4 cores. `MULTICORE=1 bench-local/run.sh <app> <profile>` runs the k6 harness with the app on 4 cores (see `bench-local/README.md`).
 
+## Round 6: validation, cache, events
+
+Round 6 ported three whole subsystems, test-first from Laravel Rust's own tests. The framework is now about 13.2k lines (laravel-ts `578e4df`).
+
+- **Validation** (`@laravel-ts/framework/validation`): every built-in rule, a runtime parser for the `#[validate(...)]` derive grammar, 422 responses, the `Valid<T>` extractor, and POST/PUT/PATCH/DELETE routes. The macro crate's 18 tests pass, along with about 3,400 data-driven fixture rows. `unique`, `exists` and the session- and auth-dependent rules are parsed but not executed. See `VALIDATION_PARITY.md`.
+- **Cache** (`/cache`): the repository API; memory, database, failover and custom stores; locks; GCRA rate limiting. Values are byte-compatible with `serde_json`. The crate's tests pass. Redis fails closed.
+- **Events** (`/events`): typed dispatch, listeners with injection, background dispatch, fakes, and model lifecycle events with `withoutEvents`. See `EVENTS_PARITY.md`.
+
+None of these run on the benchmark's GET path, and conformance is still 26/26. 144 framework tests pass on Node, Bun and Deno.
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
