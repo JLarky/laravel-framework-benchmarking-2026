@@ -843,11 +843,10 @@ typecheck_command() {
     lts-node)
       printf '%s\0' bash -c "cd '$TS_DIR' && exec ${NODE_TSC}"
       ;;
-    lts-bun)
-      printf '%s\0' bash -c "cd '$TS_DIR' && exec ${BUN_TSC}"
-      ;;
-    lts-deno)
-      printf '%s\0' bash -c "cd '$TS_DIR' && deno check app/main.ts"
+    lts-bun | lts-deno)
+      # The type checker doesn't depend on which runtime runs the code: every TS target uses the
+      # workspace tsc (TypeScript 7, native), so their typecheck_ms is one shared TypeScript number.
+      printf '%s\0' bash -c "cd '$TS_DIR' && exec ${NODE_TSC}"
       ;;
   esac
 }
@@ -1141,7 +1140,7 @@ commands = {
     },
     "lts-deno": {
         "dev": "deno run --watch -A app/main.ts serve",
-        "typecheck": "cd laravel-ts && deno check app/main.ts",
+        "typecheck": node_tsc,
         "fresh_setup": "DENO_DIR=<empty> deno cache --node-modules-dir=auto app/main.ts; deno run until /up",
     },
 }
@@ -1150,7 +1149,7 @@ scopes = {
     "laravel-php": "syntax lint only (no type checker configured). php -l parses ChirpController.php and does not load Laravel or the framework.",
     "lts-node": "The workspace tsc --noEmit project includes packages/framework/src and the app models, http, and routes. It typechecks the framework and the app.",
     "lts-bun": "Same tsc project as Node, executed with bun x --bun so the workspace TypeScript is used and none is downloaded. Bun has no native type checker.",
-    "lts-deno": "deno check app/main.ts from laravel-ts checks that entrypoint and the app and framework modules it imports. The working directory lets Deno 2 see the package.json workspace.",
+    "lts-deno": "Same workspace tsc (TypeScript 7) as lts-node; the type checker is runtime-independent.",
 }
 watchers = {
     "laravel-rust": rust_watcher,

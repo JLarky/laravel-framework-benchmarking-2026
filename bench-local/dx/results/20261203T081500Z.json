@@ -1,0 +1,364 @@
+{
+  "schema_version": 2,
+  "timestamp_utc": "20261203T081500Z",
+  "runs": 5,
+  "host": {
+    "platform": "Linux-7.0.0-1013-oracle-aarch64-with-glibc2.43",
+    "machine": "aarch64"
+  },
+  "ordering": {
+    "method": "rotate",
+    "description": "Sample k (1-based) uses the configured target order rotated left by k-1."
+  },
+  "sample_orders": {
+    "edit_to_response_ms": [
+      [
+        "laravel-rust",
+        "laravel-php",
+        "lts-node",
+        "lts-bun",
+        "lts-deno"
+      ],
+      [
+        "laravel-php",
+        "lts-node",
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust"
+      ],
+      [
+        "lts-node",
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php"
+      ],
+      [
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php",
+        "lts-node"
+      ],
+      [
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php",
+        "lts-node",
+        "lts-bun"
+      ]
+    ],
+    "typecheck_ms": [
+      [
+        "laravel-rust",
+        "laravel-php",
+        "lts-node",
+        "lts-bun",
+        "lts-deno"
+      ],
+      [
+        "laravel-php",
+        "lts-node",
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust"
+      ],
+      [
+        "lts-node",
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php"
+      ],
+      [
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php",
+        "lts-node"
+      ],
+      [
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php",
+        "lts-node",
+        "lts-bun"
+      ]
+    ],
+    "fresh_setup_ms": [
+      [
+        "laravel-rust",
+        "laravel-php",
+        "lts-node",
+        "lts-bun",
+        "lts-deno"
+      ],
+      [
+        "laravel-php",
+        "lts-node",
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust"
+      ],
+      [
+        "lts-node",
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php"
+      ],
+      [
+        "lts-bun",
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php",
+        "lts-node"
+      ],
+      [
+        "lts-deno",
+        "laravel-rust",
+        "laravel-php",
+        "lts-node",
+        "lts-bun"
+      ]
+    ]
+  },
+  "edit": {
+    "marker": "paginator path string in the /api/v1/chirps JSON body",
+    "rust": "Ok(Json(chirps.with_path(\"<nonce>\")))",
+    "php": "paginate(50)->withPath('<nonce>')",
+    "typescript": "json({ ...chirps.toJSON(), path: \"<nonce>\" })",
+    "signatures": "unchanged"
+  },
+  "fresh_setup": {
+    "definition": "dependency install + build + first /up",
+    "excluded_from_timing": [
+      "preinstalled toolchains (rustc/cargo, node, bun, deno)",
+      "pre-pulled MySQL 8.4 image",
+      "PHP runtime image (FrankenPHP, PHP, Composer) built before the timed samples"
+    ],
+    "caches": "Each sample uses a clean git archive and empty package and build caches. Composer uses --no-cache, a fresh COMPOSER_HOME and COMPOSER_CACHE_DIR, and an empty mount over /root/.cache/composer so the cache baked into the PHP image is hidden. The clean app mount hides vendor/ baked into the image."
+  },
+  "watchers": {
+    "laravel-rust": "cargo-watch",
+    "laravel-php": "frankenphp-watch",
+    "lts-node": "node --watch",
+    "lts-bun": "bun --hot",
+    "lts-deno": "deno --watch"
+  },
+  "targets": {
+    "laravel-rust": {
+      "metrics": {
+        "edit_to_response_ms": 11805.831,
+        "typecheck_ms": 544.0,
+        "fresh_setup_ms": 63770.847
+      },
+      "samples": {
+        "edit_to_response_ms": [
+          11974.364,
+          11693.297,
+          11978.705,
+          11588.114,
+          11805.831
+        ],
+        "typecheck_ms": [
+          544.0,
+          545.973,
+          533.119,
+          545.981,
+          531.834
+        ],
+        "fresh_setup_ms": [
+          64668.997,
+          63770.847,
+          63491.484,
+          63776.768,
+          63205.748
+        ]
+      },
+      "notes": [],
+      "commands": {
+        "dev": "cargo watch -x run (cargo-watch default debounce 0.5s; install and the initial build are outside the timer)",
+        "typecheck": "cargo check --locked",
+        "fresh_setup": "CARGO_HOME=<empty> CARGO_TARGET_DIR=<empty> cargo build --locked; start debug binary until /up"
+      },
+      "watcher": "cargo-watch",
+      "typecheck_scope": "cargo check --locked rechecks the app crate against dependencies already checked by the untimed warm-up. It does not rebuild unchanged dependencies and does not produce a binary.",
+      "typecheck_kind": "typecheck"
+    },
+    "laravel-php": {
+      "metrics": {
+        "edit_to_response_ms": 115.254,
+        "typecheck_ms": 76.298,
+        "fresh_setup_ms": 6177.978
+      },
+      "samples": {
+        "edit_to_response_ms": [
+          495.276,
+          115.254,
+          41.984,
+          502.956,
+          103.899
+        ],
+        "typecheck_ms": [
+          78.219,
+          81.877,
+          76.298,
+          75.742,
+          75.943
+        ],
+        "fresh_setup_ms": [
+          6285.844,
+          5858.873,
+          6177.978,
+          6233.805,
+          5947.707
+        ]
+      },
+      "notes": [
+        "syntax lint only (no type checker configured)",
+        "PHP runs in the FrankenPHP image. edit_to_response_ms includes watcher detection. typecheck_ms includes docker exec but not container creation. fresh_setup_ms includes composer install and the first boot, not the image build."
+      ],
+      "commands": {
+        "dev": "php artisan octane:frankenphp --workers=4 --watch (FrankenPHP native Caddy worker watcher; detection is inside the timer)",
+        "typecheck": "docker exec php -l app/Http/Controllers/ChirpController.php",
+        "fresh_setup": "COMPOSER_HOME=<empty> COMPOSER_CACHE_DIR=<empty> composer install --prefer-dist --no-interaction --no-cache, with /root/.cache/composer masked; start Octane on FrankenPHP until /up"
+      },
+      "watcher": "frankenphp-watch",
+      "typecheck_scope": "syntax lint only (no type checker configured). php -l parses ChirpController.php and does not load Laravel or the framework.",
+      "typecheck_kind": "syntax-lint",
+      "typecheck_label": "syntax lint only (no type checker configured)"
+    },
+    "lts-node": {
+      "metrics": {
+        "edit_to_response_ms": 528.104,
+        "typecheck_ms": 686.2,
+        "fresh_setup_ms": 1272.505
+      },
+      "samples": {
+        "edit_to_response_ms": [
+          568.869,
+          521.436,
+          528.104,
+          538.898,
+          519.71
+        ],
+        "typecheck_ms": [
+          688.5,
+          683.7,
+          687.8,
+          685.8,
+          686.2
+        ],
+        "fresh_setup_ms": [
+          1272.245,
+          1272.505,
+          1254.598,
+          2019.144,
+          1310.277
+        ]
+      },
+      "notes": [
+        "The dev server watches an isolated copy of laravel-ts so one runtime's edit does not wake the other two. node_modules is the shared workspace install."
+      ],
+      "commands": {
+        "dev": "node --watch app/main.ts serve",
+        "typecheck": "<laravel-ts>/node_modules/.bin/tsc --noEmit -p laravel-ts",
+        "fresh_setup": "npm ci --cache <empty>; node app/main.ts serve until /up"
+      },
+      "watcher": "node --watch",
+      "typecheck_scope": "TypeScript 7.0.2 (native tsc), runtime-independent: framework + app, no incremental cache.",
+      "typecheck_kind": "typecheck"
+    },
+    "lts-bun": {
+      "metrics": {
+        "edit_to_response_ms": 25.048,
+        "typecheck_ms": 686.2,
+        "fresh_setup_ms": 285.088
+      },
+      "samples": {
+        "edit_to_response_ms": [
+          37.162,
+          27.806,
+          25.048,
+          23.68,
+          23.603
+        ],
+        "typecheck_ms": [
+          688.5,
+          683.7,
+          687.8,
+          685.8,
+          686.2
+        ],
+        "fresh_setup_ms": [
+          286.558,
+          278.968,
+          285.088,
+          275.176,
+          287.06
+        ]
+      },
+      "notes": [
+        "Bun has no native type checker; typecheck_ms uses the workspace TypeScript via bun x --bun.",
+        "The dev server watches an isolated copy of laravel-ts so one runtime's edit does not wake the other two. node_modules is the shared workspace install."
+      ],
+      "commands": {
+        "dev": "bun --hot app/main.ts serve",
+        "typecheck": "<laravel-ts>/node_modules/.bin/tsc --noEmit -p laravel-ts",
+        "fresh_setup": "BUN_INSTALL_CACHE_DIR=<empty> bun install --cache-dir <empty>; bun app/main.ts serve until /up"
+      },
+      "watcher": "bun --hot",
+      "typecheck_scope": "TypeScript 7.0.2 (native tsc), runtime-independent: framework + app, no incremental cache.",
+      "typecheck_kind": "typecheck"
+    },
+    "lts-deno": {
+      "metrics": {
+        "edit_to_response_ms": 389.808,
+        "typecheck_ms": 686.2,
+        "fresh_setup_ms": 946.626
+      },
+      "samples": {
+        "edit_to_response_ms": [
+          389.808,
+          403.029,
+          416.515,
+          380.088,
+          382.357
+        ],
+        "typecheck_ms": [
+          688.5,
+          683.7,
+          687.8,
+          685.8,
+          686.2
+        ],
+        "fresh_setup_ms": [
+          924.225,
+          925.967,
+          1010.905,
+          1032.269,
+          946.626
+        ]
+      },
+      "notes": [
+        "The dev server watches an isolated copy of laravel-ts so one runtime's edit does not wake the other two. node_modules is the shared workspace install."
+      ],
+      "commands": {
+        "dev": "deno run --watch -A app/main.ts serve",
+        "typecheck": "<laravel-ts>/node_modules/.bin/tsc --noEmit -p laravel-ts",
+        "fresh_setup": "DENO_DIR=<empty> deno cache --node-modules-dir=auto app/main.ts; deno run until /up"
+      },
+      "watcher": "deno --watch",
+      "typecheck_scope": "TypeScript 7.0.2 (native tsc), runtime-independent: framework + app, no incremental cache.",
+      "typecheck_kind": "typecheck"
+    }
+  },
+  "notes": [
+    "All reported metrics are medians; raw samples are retained.",
+    "fresh_setup_ms means dependency install + build + first /up. Toolchains and the pre-pulled MySQL and PHP images are excluded.",
+    "Sample order rotates by one target each run. See sample_orders.",
+    "The validation host may be noisy; use an otherwise idle host for reportable measurements.",
+    "typecheck_ms for the TS targets was re-measured with TypeScript 7.0.2 (native tsc): one fresh edit per sample, one untimed warm-up, median of 5, on a quiet host. All other metrics come from 20261203T014418Z, where TS typecheck used JS tsc 5.9.3 (3.46s Node, 3.69s Bun) and deno check (1.25s)."
+  ]
+}

@@ -44,6 +44,10 @@ SQL, query counts and JSON are unchanged, and conformance is still 26/26 on all 
 
 Across rounds 3 and 4, porting more of the framework cost the TS runtimes about 22-30% of peak throughput, and Bun and Deno ended up level with Laravel Rust. Bun's -23% in round 4 may partly come from leasing connections with `Bun.SQL.reserve()` rather than from work Rust does; that hasn't been checked yet. Summary: [`SUMMARY-20261203-r4.md`](bench-local/results/SUMMARY-20261203-r4.md).
 
+![Throughput as the port grew](bench-local/infographic/laravel-ts-trend.png)
+
+Coverage: about 5% of Laravel Rust by size (4.9k TS lines against about 165k), but close to 100% of what the benchmark's two GET routes run per request. Queues, mail, cache, validation, sessions, auth, most relation types and most of the query builder are not ported. They don't run on this workload in Rust either.
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
@@ -53,7 +57,11 @@ Across rounds 3 and 4, porting more of the framework cost the TS runtimes about 
 - typecheck after an edit
 - fresh checkout to serving
 
-`bench-local/dx/README.md` covers what each metric runs and what still differs between stacks. Render the image with `node bench-local/infographic/render-dx.mjs bench-local/dx/results/<timestamp>.json`.
+Typecheck uses TypeScript 7 (native `tsc`, 0.69s for the framework and app) against `cargo check` (0.54s for the app crate). It is the same checker for Node, Bun and Deno, so it's one bar. The first DX run used JS `tsc` 5.9 (about 3.5s) and `deno check`; [`20261203T081500Z.json`](bench-local/dx/results/20261203T081500Z.json) records both. `bench-local/dx/README.md` covers what each metric runs and what still differs between stacks. Render the image with `node bench-local/infographic/render-dx.mjs bench-local/dx/results/<timestamp>.json`.
+
+## What it cost
+
+Everything above was produced by agents across four subscriptions: the port, the conformance suite, the harness, four rounds of benchmarks and the DX measurements. T3 Code's usage estimate prices it at about $130 at API rates, including about $23 for GLM-5.3, which T3 leaves unpriced. Prompt caching saved an estimated $630. As a share of the monthly plans (Cursor $30, Claude $20, Codex $20, OpenCode Go $10), it used about $17.
 
 ## Layout
 

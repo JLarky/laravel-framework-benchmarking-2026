@@ -49,10 +49,25 @@ function niceTicks(max) {
   return { top, ticks: Array.from({ length: top / step + 1 }, (_, i) => i * step) };
 }
 
+// TS_TYPECHECK_MS: one TypeScript typecheck number (e.g. TS 7 native tsc), replacing the per-runtime rows,
+// since the type checker doesn't depend on which runtime later executes the code.
+// Without the override, the TS rows collapse into one bar when every TS target ran the same checker
+// (measure.sh uses the workspace tsc for all three; the median of their medians is shown).
+const tsTargets = Object.entries(result.targets ?? {}).filter(([k]) => k.startsWith("lts-"));
+const sameChecker = tsTargets.length > 0 && new Set(tsTargets.map(([, t]) => t.commands?.typecheck)).size === 1;
+const tsMedians = tsTargets.map(([, t]) => t.metrics?.typecheck_ms).filter(Number.isFinite).sort((a, b) => a - b);
+const tsTypecheck = Number(process.env.TS_TYPECHECK_MS ?? (sameChecker && tsMedians.length ? tsMedians[Math.floor(tsMedians.length / 2)] : NaN));
+function rowsFor(key) {
+  if (key === "typecheck_ms" && Number.isFinite(tsTypecheck)) {
+    return [...DATA.filter((d) => d.kind === "base"), { name: "TS", kind: "ts", typecheck_ms: tsTypecheck }];
+  }
+  return DATA;
+}
+
 function panel({ x, y, w, title, note, key }) {
   const labelW = 86, plotX = x + labelW, plotW = w - labelW - 128;
   const rowH = 86, barH = 38, top = y + 96;
-  const rows = DATA.filter((d) => Number.isFinite(d[key])).sort((a, b) => a[key] - b[key]);
+  const rows = rowsFor(key).filter((d) => Number.isFinite(d[key])).sort((a, b) => a[key] - b[key]);
   const { top: max, ticks } = niceTicks(Math.max(...rows.map((d) => d[key])));
   let out = text(x, y, title, { size: 28, weight: 700 }) + text(x, y + 34, note, { size: 17, fill: C.ink2 });
   const bottom = top + rowH * rows.length - (rowH - barH) + 14;
@@ -89,9 +104,9 @@ ${text(64, 92, "Iterating on the same app: the dev & agent loop", { size: 44, we
 ${text(64, 134, `Median of ${runs} runs · 8 cores · dev tooling, no release builds · lower is better`, { size: 22, fill: C.ink2 })}
 ${legend(64, 184)}
 ${panel({ x: 64, y: 262, w: 480, title: "Edit → new response", note: "save a handler change, server is updated", key: "edit_to_response_ms" })}
-${panel({ x: 576, y: 262, w: 480, title: "Typecheck after edit", note: "cargo check · tsc --noEmit · deno check", key: "typecheck_ms" })}
+${panel({ x: 576, y: 262, w: 480, title: "Typecheck after edit", note: Number.isFinite(tsTypecheck) ? (process.env.TS_TYPECHECK_NOTE ?? "cargo check · tsc --noEmit (TS 7)") : "cargo check · tsc --noEmit · deno check", key: "typecheck_ms" })}
 ${panel({ x: 1088, y: 262, w: 480, title: "Fresh checkout → serving", note: "empty caches: install + build + first /up", key: "fresh_setup_ms" })}
-${text(64, 836, "Watchers: cargo watch (Rust), FrankenPHP --watch (PHP), node --watch, bun --hot, deno --watch. tsc checks the framework + app; cargo check rechecks the app crate.", { size: 16, fill: C.muted })}
+${text(64, 836, `Watchers: cargo watch (Rust), FrankenPHP --watch (PHP), node --watch, bun --hot, deno --watch. ${Number.isFinite(tsTypecheck) ? "TS typecheck: TypeScript 7 native tsc, framework + app." : "tsc checks the framework + app; cargo check rechecks the app crate."}`, { size: 16, fill: C.muted })}
 ${text(64, 862, "Fresh setup includes registry downloads; toolchains and container images were pre-installed. One shared 8-core VM.", { size: 16, fill: C.muted })}
 </svg>`;
 

@@ -80,9 +80,9 @@ Each target is warmed once, untimed: apply the edit, run the check, revert. Ever
 |---|---|---|
 | `laravel-rust` | `cargo check --locked` | Rechecks the app crate against dependencies already checked by the warm-up (and by the dev-loop build, when that ran). It does not produce a binary and does not recompile unchanged dependencies. |
 | `laravel-php` | `php -l app/Http/Controllers/ChirpController.php` | Syntax lint only (no type checker configured). It parses that one controller and does not load Laravel. The PHP runtime stays in a container started before the timer; each sample is `docker exec`, so container creation is not included. A short `docker exec` hop remains. |
-| `lts-node` | `<laravel-ts>/node_modules/.bin/tsc --noEmit -p laravel-ts` | The workspace TypeScript. The root `tsconfig.json` includes `packages/framework/src` and the app's `models`, `http`, and `routes`. It typechecks the framework and the app and emits nothing. |
-| `lts-bun` | `bun x --bun tsc --noEmit -p laravel-ts` | Same project and the same local TypeScript as Node. The harness checks that this prints the workspace `typescript` version and does not download a compiler. Bun has no native type checker. |
-| `lts-deno` | `deno check app/main.ts` | Working directory is `laravel-ts`, which Deno 2 needs in order to see the package.json workspace. It checks `app/main.ts` and the app and framework modules that entrypoint imports. |
+| `lts-node` | `<laravel-ts>/node_modules/.bin/tsc --noEmit -p laravel-ts` | The workspace TypeScript 7 (native `tsc`). The root `tsconfig.json` includes `packages/framework/src` and the app's `models`, `http`, and `routes`. It typechecks the framework and the app and emits nothing. |
+| `lts-bun` | `<laravel-ts>/node_modules/.bin/tsc --noEmit -p laravel-ts` | The same workspace TypeScript 7 (native) as Node. Typechecking doesn't depend on the runtime, so the chart shows one TypeScript bar. |
+| `lts-deno` | `<laravel-ts>/node_modules/.bin/tsc --noEmit -p laravel-ts` | Same as `lts-node`. `deno check` (Deno's bundled JS TypeScript) is not used, because a TS 7 user typechecks with native `tsc`. |
 
 PHP's JSON object includes `typecheck_kind: "syntax-lint"` and `typecheck_label: "syntax lint only (no type checker configured)"`. The other targets use `typecheck_kind: "typecheck"`. The printed table repeats the PHP label under the numbers so a chart can treat that bar differently.
 
@@ -118,6 +118,6 @@ These differences are properties of the tools, and the JSON names them:
 
 - cargo-watch waits 0.5s after a change before it rebuilds. The other watchers are event-driven. That debounce is the Rust tool's default, not an extra sleep added by the harness.
 - PHP's timed "typecheck" is a syntax lint of one file, not a typecheck of the framework and the app.
-- `cargo check` rechecks one app crate. `tsc` typechecks the framework and the app. `deno check` follows the entrypoint graph. `php -l` parses one file.
+- `cargo check` rechecks one app crate. `tsc` (TypeScript 7, native) typechecks the framework and the app, with no incremental cache. `php -l` parses one file.
 - PHP's lint and dev server pay a container hop. The other four targets run their toolchains on the host.
 - `fresh_setup_ms` includes registry downloads and excludes toolchains and the pre-pulled MySQL and PHP images.
