@@ -4,3 +4,9 @@ ramp laravel-rust attempt 1  21:14:23 up 20 days, 19:09,  1 user,  load average:
 ramp laravel-rust attempt 1  23:35:23 up 20 days, 21:30,  1 user,  load average: 1.88, 2.38, 1.94
 steady laravel-rust attempt 1  00:58:36 up 20 days, 22:54,  1 user,  load average: 2.80, 3.00, 2.66
 ramp laravel-rust attempt 1  02:22:07 up 21 days, 17 min,  1 user,  load average: 1.01, 0.67, 0.89
+ramp laravel-rust attempt 1  07:09:39 up 21 days,  5:05,  1 user,  load average: 0.29, 0.51, 0.61
+exit 1 (attempt 1)
+ramp laravel-rust attempt 2  07:10:29 up 21 days,  5:06,  1 user,  load average: 1.04, 0.69, 0.67
+exit 1 (attempt 2)
+ramp laravel-rust r5  07:35:32 up 21 days,  5:31,  1 user,  load average: 5.27, 3.28, 2.01
+ramp laravel-rust r5-control2  09:22:55 up 21 days,  7:18,  1 user,  load average: 2.30, 2.77, 2.44

@@ -8,13 +8,14 @@ const STAGES = [
   { label: "Initial port", sub: "1.8k lines" },
   { label: "+ kernel, middleware, router", sub: "3.7k lines" },
   { label: "+ per-query DB work", sub: "4.9k lines" },
+  { label: "+ context, container, extractors", sub: "5.8k lines" },
 ];
 // Where a stage had two runs, the mean is used. Bun's first point hit the 2,000 rps test ceiling.
 const SERIES = [
-  { name: "Rust", sub: "control", color: "#8f8d87", values: [1434, 1424, 1424], dash: "8 6" },
-  { name: "Bun", color: "#2a78d6", values: [1980, 1809, 1392], capped: [true, false, false] },
-  { name: "Deno", color: "#1baf7a", values: [1809, 1642, 1407] },
-  { name: "Node", color: "#eb6834", values: [1141, 1058, 909] },
+  { name: "Rust", sub: "control", color: "#8f8d87", values: [1434, 1424, 1424, 1391], dash: "8 6" },
+  { name: "Bun", color: "#2a78d6", values: [1980, 1809, 1392, 1325], capped: [true, false, false, false] },
+  { name: "Deno", color: "#1baf7a", values: [1809, 1642, 1407, 1290] },
+  { name: "Node", color: "#eb6834", values: [1141, 1058, 909, 992] },
 ];
 
 const W = 1600, H = 900;
@@ -56,11 +57,12 @@ for (const s of SERIES) {
   });
 }
 // Value labels: above the point, except where lines crowd (Deno/Bun/Rust at the last stage).
-const valueOffsets = { Rust: [-16, -16, null], Bun: [-16, -16, null], Deno: [-16, 32, null], Node: [30, 30, null] };
+const valueOffsets = { Rust: [-16, -16, -16, null], Bun: [-16, -16, 52, null], Deno: [-16, 32, 32, null], Node: [30, 30, 30, null] };
 for (const s of SERIES) {
   s.values.forEach((v, i) => {
     if (valueOffsets[s.name][i] === null) return;
-    const label = `${s.capped?.[i] ? "≥ " : ""}${v.toLocaleString("en-US")}`;
+    const crowded = i === 2 && (s.name === "Bun" || s.name === "Deno");
+    const label = `${crowded ? s.name + " " : ""}${s.capped?.[i] ? "≥ " : ""}${v.toLocaleString("en-US")}`;
     body += text(px(i), py(v) + valueOffsets[s.name][i], label, { size: 17, weight: 700, fill: C.ink2, anchor: "middle" });
   });
 }
@@ -81,10 +83,11 @@ for (const { s, y } of ends) {
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="${C.surface}"/>
-${text(64, 92, "As the TS port grew, it caught up to Rust", { size: 44, weight: 800 })}
+${text(64, 92, "As the TS port grew, it converged on Rust", { size: 44, weight: 800 })}
 ${text(64, 134, "Peak throughput (best 10 s window of the 1→2,000 req/s ramp) · 1 vCPU per app · Laravel Rust as the control", { size: 22, fill: C.ink2 })}
 ${body}
-${text(64, 862, "Each step ports more of what Laravel Rust does per request. Repeat runs vary about ±3%. Open circle = hit the test ceiling, so the real peak is higher. One shared 8-core VM.", { size: 16, fill: C.muted })}
+${text(64, 836, "Each step ports more of what Laravel Rust does per request. Repeat runs vary about ±3%; the last Rust point is the mean of two runs (1,359 and 1,424).", { size: 16, fill: C.muted })}
+${text(64, 862, "Open circle = hit the 2,000 rps test ceiling, so the real peak is higher. 1 vCPU per app on one shared 8-core VM.", { size: 16, fill: C.muted })}
 </svg>`;
 
 const here = dirname(fileURLToPath(import.meta.url));

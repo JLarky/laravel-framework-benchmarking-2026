@@ -10,3 +10,9 @@ ramp lts-bun attempt 1  23:56:12 up 20 days, 21:51,  1 user,  load average: 2.13
 steady lts-bun attempt 1  01:04:13 up 20 days, 22:59,  1 user,  load average: 0.30, 1.26, 2.00
 ramp lts-bun attempt 1  02:43:20 up 21 days, 38 min,  1 user,  load average: 1.98, 2.69, 2.14
 steady lts-bun attempt 1  04:01:48 up 21 days,  1:57,  1 user,  load average: 1.30, 1.39, 1.85
+ramp lts-bun attempt 1  07:11:19 up 21 days,  5:06,  1 user,  load average: 1.61, 0.91, 0.74
+exit 1 (attempt 1)
+ramp lts-bun attempt 2  07:12:09 up 21 days,  5:07,  1 user,  load average: 1.94, 1.11, 0.82
+exit 1 (attempt 2)
+ramp lts-bun r5  07:55:42 up 21 days,  5:51,  1 user,  load average: 3.65, 3.31, 2.60
+ramp lts-bun r5-pinned  09:02:26 up 21 days,  6:57,  1 user,  load average: 1.02, 1.74, 2.22

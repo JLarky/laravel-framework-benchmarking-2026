@@ -23,7 +23,7 @@ Repeat runs of the same build vary by about ±3%. Summaries: [`SUMMARY-20261202.
 
 ## Round 4: per-query database work
 
-Round 4 ported what Laravel Rust's database crate does for each statement and each row on the benchmark path (laravel-ts `f3d8e36`, TS framework about 4.9k lines):
+Round 4 ported what Laravel Rust's database crate does for each statement and each row on the benchmark path (laravel-ts `f3d8e36`, TS framework about 4.9k lines; 5.8k after round 5):
 - a disabled-but-created `laravel::db` span
 - `QueryInfo` timing and hook dispatch
 - writer routing
@@ -47,6 +47,25 @@ Across rounds 3 and 4, porting more of the framework cost the TS runtimes about 
 ![Throughput as the port grew](bench-local/infographic/laravel-ts-trend.png)
 
 Coverage: about 5% of Laravel Rust by size (4.9k TS lines against about 165k), but close to 100% of what the benchmark's two GET routes run per request. Queues, mail, cache, validation, sessions, auth, most relation types and most of the query builder are not ported. They don't run on this workload in Rust either.
+
+## Round 5: request Context, service container, extractors
+
+Round 5 ported Laravel Rust's per-request `Context` and service container, and axum's handler extraction and `IntoResponse` pipeline:
+- extensions, `WithServices`, and context clones per request
+- two `ResponseBoundary` layers
+- `once_for` binding lookups
+- container lookups for every SQL statement
+
+It also checked whether Bun's round-4 drop came from `Bun.SQL.reserve()`. It didn't: a shared-pool variant and the faithful pinned lease were within noise on the ramp (1309 and 1325 rps), so the pinned lease is kept. The framework is now about 5.8k lines (laravel-ts `4c20677`), and conformance is still 26/26.
+
+| Peak rps (ramp) | Round 4 | Round 5 | vs Rust |
+|---|---:|---:|---:|
+| Rust (control) | 1424 | 1359 / 1424 (mean 1391) | |
+| Bun | 1392 | 1325 | -5% |
+| Deno | 1407 | 1290 | -7% |
+| Node | 909 | 992 | -29% |
+
+Bun and Deno lost a few more points. Node gained about 9%, probably because round 5 dropped a TS-only `AsyncLocalStorage` store; that hasn't been confirmed. The first Rust run came right after a disk cleanup and image rebuild; the repeat matched the earlier 1424. Summary: [`SUMMARY-20261203-r5.md`](bench-local/results/SUMMARY-20261203-r5.md).
 
 ## Developer loop (DX)
 
