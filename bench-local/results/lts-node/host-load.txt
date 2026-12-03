@@ -3,3 +3,5 @@ ramp lts-node 1  19:17:13 up 20 days, 17:12,  1 user,  load average: 5.71, 5.67,
 ramp lts-node attempt 1  21:55:35 up 20 days, 19:51,  1 user,  load average: 2.67, 3.33, 2.67
 ramp lts-node attempt 1  00:37:48 up 20 days, 22:33,  1 user,  load average: 3.01, 3.23, 2.72
 steady lts-node attempt 1  01:15:52 up 20 days, 23:11,  1 user,  load average: 0.38, 0.55, 1.18
+ramp lts-node attempt 1  03:25:22 up 21 days,  1:20,  1 user,  load average: 4.37, 3.66, 2.90
+steady lts-node attempt 1  04:13:53 up 21 days,  2:09,  1 user,  load average: 0.19, 0.58, 1.17

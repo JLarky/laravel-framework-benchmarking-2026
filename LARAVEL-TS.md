@@ -21,6 +21,29 @@ Does the TS port stay fast as it does more of what Laravel Rust does per request
 
 Repeat runs of the same build vary by about ±3%. Summaries: [`SUMMARY-20261202.md`](bench-local/results/SUMMARY-20261202.md), [`SUMMARY-20261203-r3.md`](bench-local/results/SUMMARY-20261203-r3.md).
 
+## Round 4: per-query database work
+
+Round 4 ported what Laravel Rust's database crate does for each statement and each row on the benchmark path (laravel-ts `f3d8e36`, TS framework about 4.9k lines):
+- a disabled-but-created `laravel::db` span
+- `QueryInfo` timing and hook dispatch
+- writer routing
+- a pool lease with connection parking
+- compile-then-bind
+- an eager-load copy of the author for every chirp but the last
+
+SQL, query counts and JSON are unchanged, and conformance is still 26/26 on all three runtimes.
+
+![Round 4 benchmark](bench-local/infographic/laravel-ts-bench-r4.png)
+
+| Peak rps (ramp) | Before (1.8k lines) | Round 3 (3.7k) | Round 4 (4.9k) | vs Rust now |
+|---|---:|---:|---:|---:|
+| Rust (control) | 1421 / 1446 | 1424 | 1424 | |
+| Bun | 1982 / 1978 (test ceiling) | 1809 | 1392 | -2% |
+| Deno | 1809 | 1642 | 1407 | -1% |
+| Node | 1156 / 1125 | 1058 | 909 | -36% |
+
+Across rounds 3 and 4, porting more of the framework cost the TS runtimes about 22-30% of peak throughput, and Bun and Deno ended up level with Laravel Rust. Bun's -23% in round 4 may partly come from leasing connections with `Bun.SQL.reserve()` rather than from work Rust does; that hasn't been checked yet. Summary: [`SUMMARY-20261203-r4.md`](bench-local/results/SUMMARY-20261203-r4.md).
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
