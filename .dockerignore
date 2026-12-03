@@ -1,0 +1,8 @@
+# The bench images copy only their app directory, then install and build inside the image.
+# Keep benchmark output and host build artefacts out of the build context.
+.git
+bench-local/results
+bench-local/dx/results
+**/node_modules
+laravel-rust/target
+laravel-php/vendor
