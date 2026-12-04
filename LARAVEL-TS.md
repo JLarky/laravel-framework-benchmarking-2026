@@ -105,6 +105,33 @@ Result: conformance passes 26/26 under `wrangler dev` (workerd) against local My
 
 Not done yet: a deploy to real Cloudflare (the Hyperdrive id is a placeholder), and any performance numbers. Workers can't be pinned to the 1-vCPU benchmark setup, so no performance comparison was made.
 
+## Round 8: sessions, queue, HTTP client
+
+Three more Laravel Rust subsystems are ported, each with the matching Rust integration tests ported as TS tests. Together they add about 9.3k lines of framework source.
+
+- **Cookies, sessions, CSRF** (`laravel-rust-http` `cookie/`, `session/`):
+  - Laravel's encrypted cookie format.
+  - The session store with file, database, cookie and memory drivers.
+  - `StartSession`, and CSRF with `XSRF-TOKEN`.
+  - They run only on routes in the `Routing.web` group. The API routes and the benchmark don't start a session.
+  - The Redis driver is not ported.
+- **Queue** (`laravel-rust-queue`):
+  - Jobs, using Rust's payload format.
+  - The sync and database drivers.
+  - The worker: tries, backoff, timeouts, failed jobs.
+  - Middleware, chains, batches, debounce, the fake, and the `queue:*` commands.
+  - Redis, SQS and Cloud are not ported.
+  - A JS timeout cannot cancel the running job the way a Rust abort does.
+- **HTTP client** (`laravel-rust-client`):
+  - Built on `fetch`, so it works on Node, Bun, Deno and Workers.
+  - Retries with backoff, multipart uploads, fakes and assertions.
+  - Not ported: the reqwest-specific transport and streaming read timeouts.
+
+Verified:
+- Framework tests: 224/224 on Node, Bun and Deno.
+- Conformance: 26/26 on Node, Bun, Deno and workerd.
+- The Workers bundle builds.
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
