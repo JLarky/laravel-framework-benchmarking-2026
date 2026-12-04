@@ -159,6 +159,28 @@ Verified:
 - Framework tests: 340/340 on Node, Bun and Deno.
 - Conformance: 26/26 on Node, Bun, Deno and workerd.
 
+## Round 10: mail, SMS, Slack, notifications
+
+- **Mail** (`laravel-rust-notifications` `mail/`):
+  - Mailables, messages, addresses (IDN) and recipients.
+  - Log, fake, Resend, SES (raw MIME, SigV4 via `crypto.subtle`), failover and custom transports.
+  - MIME with inline images and attachments (25 MiB limit), queued and background delivery with retries.
+  - Not ported: the `#[derive(Mailable)]` macro, and `Authenticated` or has-many relationships as recipients.
+- **Views** (`@laravel-ts/framework/view`): a small Jinja-subset engine with no `eval`, so the shipped `laravel::` mail templates render on Workers. App view files need a filesystem, so they don't render on Workers.
+- **SMS** (Telnyx, log, fake) and **Slack** (Block Kit, API and webhooks, signed interactions, OAuth install).
+- **Notifications**:
+  - Mail, SMS, Slack and custom channels, each notification picking its channels per recipient.
+  - Every message is built before anything is sent; one encrypted job per recipient and channel.
+  - `Notification.fake()` for tests.
+- **Fixes found in review:**
+  - MIME now encodes non-ASCII display names, and escapes attachment file names so they can't inject parameters.
+  - Fake assertion errors redact Slack tokens and webhook URLs, as Rust does.
+  - The queue worker no longer spins on jobs that already finished.
+
+Verified:
+- Framework tests: 402/402 on Node, Bun and Deno.
+- Conformance: 26/26 on Node, Bun, Deno and workerd.
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
