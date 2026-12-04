@@ -1,5 +1,7 @@
 > **This fork adds [laravel-ts](https://github.com/JLarky/laravel-ts)**, a TypeScript port of Laravel for Rust on Node, Bun and Deno, plus a local Docker + k6 harness (`bench-local/`). Results and how to reproduce them are in **[LARAVEL-TS.md](LARAVEL-TS.md)**.
 
+> **Not official.** laravel-ts ports Laravel Rust as directly as we can, but it exists mainly for benchmarking. It is not affiliated with, endorsed by, or supported by Laravel or the Laravel Rust authors, and an official port may replace it at any time. The laravel-ts results in this fork are ours, not Laravel's. "Laravel" is a trademark of its owner.
+
 # Laravel framework benchmarking (2026)
 
 See the original [blog post](https://laravel.com/blog/laravel-rust-benchmark).
