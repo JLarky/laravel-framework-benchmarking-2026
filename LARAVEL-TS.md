@@ -93,6 +93,18 @@ Round 6 ported three whole subsystems, test-first from Laravel Rust's own tests.
 
 None of these run on the benchmark's GET path, and conformance is still 26/26. 144 framework tests pass on Node, Bun and Deno.
 
+## Round 7: Cloudflare Workers
+
+The same chirper app now also runs on Cloudflare Workers (workerd). `app/worker.ts` exports `fetch(request, env, ctx)` over the existing fetch handler.
+
+- Config comes from Worker `env` bindings, and logs go to the console.
+- MySQL goes through Hyperdrive with mysql2 (`disableEval`). A connection is opened on a request's first query and closed when the response is ready, and Hyperdrive does the pooling.
+- The CLI and the `WEB_CONCURRENCY` supervisor stay out of the Worker bundle.
+
+Result: conformance passes 26/26 under `wrangler dev` (workerd) against local MySQL through Hyperdrive's `localConnectionString`, and it still passes 26/26 on Node, Bun and Deno.
+
+Not done yet: a deploy to real Cloudflare (the Hyperdrive id is a placeholder), and any performance numbers. Workers can't be pinned to the 1-vCPU benchmark setup, so no performance comparison was made.
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
