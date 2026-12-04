@@ -134,6 +134,31 @@ Verified:
 - Conformance: 26/26 on Node, Bun, Deno and workerd.
 - The Workers bundle builds.
 
+## Round 9: auth, storage, feature flags
+
+- **Auth and authorization** (`laravel-rust-http` `auth/`):
+  - Session guard: login, logout and remember-me. The session ID is regenerated on login.
+  - `auth` and `guest` middleware, intended redirects.
+  - Gate policies: deny by default, 403 response.
+  - Signed email-verification URLs and password-reset tokens.
+  - bcrypt `$2y$` via pure-JS `bcryptjs`, so it also runs on Workers. It verifies the PHP hashes Rust's tests pin.
+- **Storage** (`laravel-rust-http` `storage/`):
+  - Disk API and the local driver, with symlink and hardlink confinement.
+  - Uploads, serving the public disk (ranges, signed URLs), and the fake.
+  - All tests from `storage.rs` and `storage_http.rs`.
+  - S3 and Laravel Cloud are not ported.
+- **Feature flags** (`laravel-rust-feature`):
+  - Scopes and rich values.
+  - Memory and database stores.
+  - Middleware, the fake, and `feature:purge`.
+- **Fixes found while merging:**
+  - On Deno, the first request's context leaked into the memoized boot. Boot now starts outside any request context.
+  - Error rendering now takes the status only from framework error types. Any other thrown object is a 500, as in Rust.
+
+Verified:
+- Framework tests: 340/340 on Node, Bun and Deno.
+- Conformance: 26/26 on Node, Bun, Deno and workerd.
+
 ## Developer loop (DX)
 
 ![DX infographic](bench-local/infographic/laravel-ts-dx.png)
